@@ -1,0 +1,20 @@
+name: Topic 8 validation
+on: [push, pull_request]
+jobs:
+  customer-support-agent:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install web and test dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Reconstruct assessment project
+        run: python unpack_bundle.py
+      - name: Run automated tests
+        run: python -m pytest -v Topic8_Customer_Support_Agent/tests
+      - name: Measure retrieval Recall@3
+        run: python Topic8_Customer_Support_Agent/retrieval_questions.py
+      - name: Evaluate 50 labelled conversations
+        run: python Topic8_Customer_Support_Agent/eval_support.py
