@@ -10,7 +10,7 @@ if not PROJECT.exists():
 sys.path.insert(0, str(PROJECT))
 
 from agent_support import handle
-from ticket_tools import lookup_ticket, add_tag, escalate, audit_records
+from ticket_tools import lookup_ticket, audit_records
 
 app = Flask(__name__, static_folder="public", static_url_path="/static")
 MAX_MESSAGE_CHARS = 4000
