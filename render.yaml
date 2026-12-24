@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: customer-support-agent-topic8
+    runtime: python
+    plan: free
+    region: singapore
+    buildCommand: python -c "import zipfile; zipfile.ZipFile('Topic8_Customer_Support_Agent_Complete.zip').extractall('.') && print('Project extracted')" && pip install -r requirements.txt && python Topic8_Customer_Support_Agent/eval_support.py
+    startCommand: gunicorn app:app
+    healthCheckPath: /healthz
+    autoDeploy: true
