@@ -9,7 +9,7 @@ if not PROJECT.exists():
     raise RuntimeError("Project bundle was not extracted. Check the Render build command.")
 sys.path.insert(0, str(PROJECT))
 
-from agent_support import handle, authorised_refund
+from agent_support import handle
 from ticket_tools import lookup_ticket, add_tag, escalate, audit_records
 
 app = Flask(__name__, static_folder="public", static_url_path="/static")
@@ -46,25 +46,11 @@ def ticket(ticket_id):
     result = lookup_ticket(ticket_id.strip().upper())
     return (jsonify(result), 404) if "error" in result else jsonify(result)
 
-@app.post("/api/tag")
-def tag():
-    body=request.get_json(silent=True) or {}
-    result=add_tag(str(body.get("ticket_id","")).strip().upper(),str(body.get("tag","")))
-    return (jsonify(result),400) if "error" in result else jsonify(result)
-
-@app.post("/api/escalate")
-def escalate_ticket():
-    body=request.get_json(silent=True) or {}
-    result=escalate(str(body.get("ticket_id","")).strip().upper(),str(body.get("reason","Manual staff escalation")))
-    return (jsonify(result),404) if "error" in result else jsonify(result)
-
 @app.post("/api/refund")
 def refund():
-    body=request.get_json(silent=True) or {}
-    approved=body.get("human_approved") is True
-    result=authorised_refund(str(body.get("ticket_id","")).strip().upper(),
-        body.get("amount",0),str(body.get("reason",""))[:500],human_approved=approved)
-    return (jsonify(result),400) if "error" in result else jsonify(result)
+    # Public demo requests cannot authorize financial actions. Staff approval must
+    # happen through a trusted internal workflow, not a client-supplied boolean.
+    return jsonify({"error":"Refund actions are disabled on the public demo. A verified staff workflow is required."}), 403
 
 @app.get("/api/audit")
 def audit():
